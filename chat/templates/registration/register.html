@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>注册</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; }
+    form { display: inline-block; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }
+    button { margin-top: .75rem; }
+    .nav { margin-bottom: 1rem; }
+    .errors { color: #b00020; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="/">返回聊天室</a> · <a href="{% url 'login' %}">去登录</a></div>
+  <h2>注册新用户</h2>
+  <form method="post" action="">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">注册并登录</button>
+  </form>
+</body>
+</html>

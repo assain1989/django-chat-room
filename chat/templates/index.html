@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>WebSocket 聊天室</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; }
+    #chat { list-style: none; padding: 0; }
+    #chat li { padding: 4px 8px; border-bottom: 1px solid #eee; }
+    .topbar { margin-bottom: 1rem; }
+    .topbar a { margin-left: .5rem; }
+    .send { margin-top: .75rem; }
+    input#msg { width: 320px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <strong>当前用户：</strong>
+    {% if request.user.is_authenticated %}
+      {{ request.user.username }}
+      <a href="{% url 'logout' %}">退出登录</a>
+    {% else %}
+      匿名
+      <a href="{% url 'login' %}">登录</a>
+      <a href="{% url 'register' %}">注册</a>
+    {% endif %}
+  </div>
+
+  <h2>实时聊天室</h2>
+  <ul id="chat"></ul>
+  <div class="send">
+    <input id="msg" placeholder="输入消息..." autofocus />
+    <button onclick="sendMsg()">发送</button>
+  </div>
+
+  <script>
+    const wsScheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const ws = new WebSocket(wsScheme + window.location.host + '/ws/chat/');
+
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      const li = document.createElement('li');
+      li.textContent = data.message;
+      document.getElementById('chat').appendChild(li);
+    };
+
+    ws.onclose = () => {
+      const li = document.createElement('li');
+      li.textContent = '🔌 连接已关闭';
+      document.getElementById('chat').appendChild(li);
+    };
+
+    function sendMsg() {
+      const input = document.getElementById('msg');
+      const text = input.value.trim();
+      if (!text) return;
+      ws.send(JSON.stringify({ message: text }));
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
